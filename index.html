@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sprite Atlas Editor</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <aside class="sidebar">
+        <header>
+          <div class="title-row">
+            <h1>Sprite Atlas Editor</h1>
+            <button id="openHelp" class="icon-text-button" type="button" title="How to use">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 11v6"></path>
+                <path d="M12 7h.01"></path>
+              </svg>
+              <span>How to use</span>
+            </button>
+          </div>
+        </header>
+
+        <section class="panel">
+          <label class="file-picker load-atlas">
+  <span>
+    New Atlas JSON<br>
+    <small>Load Image</small>
+  </span>
+  <input id="imageInput" type="file" accept="image/*" />
+</label>
+
+          <label class="file-picker load-atlas secondary-picker">
+            <span>Load Atlas JSON<br>
+    <small>Open existing JSON and Image</small></span>
+            <input id="jsonInput" type="file" accept="application/json,.json,image/*" multiple />
+          </label>
+
+        </section>
+
+        <section class="panel form-panel">
+          <h2 id="formTitle">Selection</h2>
+          <div class="coords" id="coords">No rectangle selected.</div>
+
+          <label>
+            ID / Name
+            <input id="spriteId" type="text" placeholder="bathtub_01" autocomplete="off" />
+          </label>
+
+          <label>
+            <span>Description <small>(optional)</small></span>
+            <textarea id="description" rows="3" placeholder="Large bathtub"></textarea>
+          </label>
+
+          <div class="field-block">
+            <div class="field-header">
+              <label class="field-label" for="category">Category <small>(optional)</small></label>
+              <label class="file-picker icon-text-picker">
+                <span title="Load Category Config">
+                  <svg aria-hidden="true" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M12 7v10"></path>
+                    <path d="M8 11l4-4 4 4"></path>
+                  </svg>
+                  <span>Load Category Config</span>
+                </span>
+                <input id="configInput" type="file" accept="text/plain,.txt" />
+              </label>
+            </div>
+            <select id="category"></select>
+          </div>
+
+          <label id="newCategoryLabel" class="hidden">
+            New Category
+            <input id="newCategory" type="text" placeholder="bathroom" autocomplete="off" />
+          </label>
+
+          <div class="actions">
+            <button id="saveSprite" type="button" disabled>Save Sprite</button>
+            <button id="clearSelection" type="button" disabled>Clear Selection</button>
+          </div>
+        </section>
+
+        <section class="panel sprite-panel">
+          <div class="export-header">
+            <h2>Sprites</h2>
+          </div>
+          <div id="spriteList" class="sprite-list"></div>
+        </section>
+
+        <section class="panel export-panel">
+          <div class="export-header">
+            <h2>JSON</h2>
+            <div class="mini-actions">
+              <button id="importJson" type="button" alt="Import Sprites" title="Import Sprites">Import</button>
+              <button id="downloadJson" type="button" disabled>Export</button>
+            </div>
+          </div>
+          <textarea id="jsonOutput" spellcheck="false">[]</textarea>
+        </section>
+      </aside>
+
+      <section class="workspace" aria-label="Sprite workspace">
+        <div class="toolbar">
+          <span id="imageInfo">No image loaded</span>
+          <div class="toolbar-controls">
+            <label class="toolbar-select">
+              Grid Size
+              <select id="gridSize">
+                <option value="8">8 px</option>
+                <option value="16" selected>16 px</option>
+                <option value="32">32 px</option>
+                <option value="48">48 px</option>
+              </select>
+            </label>
+            <div class="zoom-controls" aria-label="Zoom">
+              <button id="zoomOut" type="button" title="Zoom out">-</button>
+              <span id="zoomLabel">100%</span>
+              <button id="zoomIn" type="button" title="Zoom in">+</button>
+              <button id="zoomReset" type="button">Reset</button>
+            </div>
+          </div>
+        </div>
+        <div class="canvas-shell" id="dropZone">
+          <canvas id="atlasCanvas"></canvas>
+          <div class="empty-state" id="emptyState">Choose a sprite image with "Load Image" or drop it here.</div>
+        </div>
+      </section>
+    </main>
+
+    <div id="helpOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="help-dialog">
+        <div class="dialog-header">
+          <h2 id="helpTitle">How to use</h2>
+          <button id="closeHelp" class="small-button" type="button">Close</button>
+        </div>
+        <ol>
+          <li>Load or drop a sprite sheet image.</li>
+          <li>Drag rectangles on the image. Rectangles snap to the selected grid size.</li>
+          <li>Enter an ID, optional description, and optional category.</li>
+          <li>Save sprites, edit them from the list or by clicking an existing rectangle, then export JSON.</li>
+        </ol>
+
+<h3>Load Atlas JSON</h3>
+
+        <ul>
+          <li>When loading atlas JSON, select the JSON and its referenced image together (2 files) in the filepicker window to auto-load both.</li>
+          <li>JSON can be also edited without image.</li>
+        </ul>
+
+ <p>Atlas JSON uses <code>image</code> (the referenced image) plus an <code>objects</code> array. Objects need <code>id</code>, <code>x</code>, <code>y</code>, <code>w</code>, and <code>h</code>. Existing <code>category</code> values are added to the dropdown.</p>
+        <pre><code>{
+  "image": "bathroom.png",
+  "objects": [
+    {
+      "id": "bathtub_large",
+      "x": 0,
+      "y": 64,
+      "w": 32,
+      "h": 16
+    }
+  ]
+}</code></pre>
+
+<h3>Category Config</h3>
+        <p>Category config is a plain text file <code>.txt</code> with one category per line:</p>
+        <pre><code>bathroom
+livingroom</code></pre>
+        <label class="checkbox-row">
+          <input id="dontShowHelp" type="checkbox" />
+          Do not show this again automatically
+        </label>
+      </div>
+    </div>
+
+    <script src="atlas-core.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
